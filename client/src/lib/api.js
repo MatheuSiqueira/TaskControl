@@ -22,6 +22,7 @@ const json = (method, data) => ({
 
 export const api = {
   health: () => request('/api/health'),
+  listContracts: () => request('/api/contracts'),
   listTasks: () => request('/api/tasks'),
   createTask: (data) => request('/api/tasks', json('POST', data)),
   updateTask: (id, data) => request(`/api/tasks/${id}`, json('PATCH', data)),

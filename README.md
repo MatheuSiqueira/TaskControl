@@ -8,6 +8,24 @@ corrigida**, que pode virar a nova versão da entrega com um clique.
 Frontend em **React (Vite)**, backend em **Node/Express**, revisão pela **API da Anthropic**
 (`claude-opus-5`).
 
+## Gestão de contratos
+
+A página inicial (`#/`) é o **dashboard de contratos**: uma linha por produto contratado, com
+o código e o fornecedor do contrato, código do produto, unidade de fornecimento (UF), quantidade
+contratada, **saldo restante** (quantidade e percentual, com indicador), vigência (início e fim)
+e a **contagem regressiva** até o fim do contrato, atualizada a cada segundo.
+
+- Saldo: verde a partir de 50%, amarelo (▲) abaixo de 50%, vermelho (!) abaixo de 20%.
+- Prazo: *Vigente*, *Vencendo* (até 30 dias), *Vencido* ou *A iniciar*; a barra mostra quanto
+  da vigência já passou. O contrato vale até o fim do dia final.
+- Os cartões do topo resumem contratos vigentes, vencendo, vencidos, itens com saldo crítico e
+  o valor do saldo disponível; clicar num cartão filtra a tabela. Todas as colunas ordenam.
+
+As regras ficam em `server/src/lib/contracts.js`, usado pelo servidor, pela interface e pela
+demonstração. Os dados vêm de `GET /api/contracts`; um banco sem contratos recebe exemplos.
+
+As tarefas com revisão por IA continuam na aba **Tarefas** (`#/tarefas`).
+
 ## Como funciona a trava
 
 Ao criar uma tarefa você marca **"Exigir arquivo com revisão da IA"**, escreve os *critérios de
@@ -89,6 +107,8 @@ Limite de 20 MB por arquivo; a reescrita automática vale para textos de até ~1
 | Método | Rota | O que faz |
 |---|---|---|
 | `GET` | `/api/health` | Status e se a revisão por IA está ativa |
+| `GET` | `/api/contracts` | Lista os contratos com seus itens |
+| `GET` | `/api/contracts/:id` | Um contrato |
 | `GET` | `/api/tasks` | Lista as tarefas |
 | `POST` | `/api/tasks` | Cria tarefa |
 | `PATCH` | `/api/tasks/:id` | Atualiza tarefa (**aplica a trava de conclusão**) |
@@ -106,13 +126,16 @@ server/
   src/ai/reviewer.js       chamada à API da Anthropic, prompt e normalização do parecer
   src/ai/schema.js         schema do parecer (structured output)
   src/ai/demoReviewer.js   verificação local do modo demonstração
+  src/lib/contracts.js     saldo, prazo e contratos de exemplo
+  src/routes/contracts.js  rotas dos contratos
   src/lib/gate.js          a trava de conclusão
   src/lib/store.js         persistência em JSON
   src/lib/files.js         classificação do arquivo (texto / PDF / imagem)
   src/routes/              rotas de tarefas e da entrega
   test/                    testes do revisor e da trava
 client/
-  src/App.jsx              quadro kanban
+  src/App.jsx              navegação entre as telas
+  src/pages/               dashboard de contratos e quadro de tarefas
   src/components/          card, formulário, painel do parecer, upload
 ```
 

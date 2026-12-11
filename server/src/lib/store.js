@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { seedContracts } from './contracts.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -8,7 +9,7 @@ export const DATA_DIR = path.resolve(here, '..', '..', 'data');
 export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
-const EMPTY = { version: 1, tasks: [] };
+const EMPTY = { version: 1, tasks: [], contracts: [] };
 
 let cache = null;
 /** Fila de escrita: garante que dois writes concorrentes nao se sobrescrevam. */
@@ -19,6 +20,7 @@ function seed() {
   const inDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   return {
     ...EMPTY,
+    contracts: seedContracts(),
     tasks: [
       {
         id: crypto.randomUUID(),
@@ -80,6 +82,11 @@ export async function initStore() {
   try {
     const raw = await fs.readFile(DB_FILE, 'utf8');
     cache = JSON.parse(raw);
+    // Bancos criados antes do modulo de contratos ganham os contratos de exemplo.
+    if (!Array.isArray(cache.contracts)) {
+      cache.contracts = seedContracts();
+      await persist();
+    }
   } catch (err) {
     if (err.code !== 'ENOENT') throw err;
     cache = seed();
@@ -113,4 +120,12 @@ export function listTasks() {
 
 export function findTask(id) {
   return getDb().tasks.find((t) => t.id === id) ?? null;
+}
+
+export function listContracts() {
+  return getDb().contracts;
+}
+
+export function findContract(id) {
+  return getDb().contracts.find((c) => c.id === id) ?? null;
 }

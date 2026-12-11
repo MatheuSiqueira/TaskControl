@@ -11,6 +11,9 @@ import { serializeReview, serializeTask } from '../../../server/src/lib/gate.js'
 import { demoReview } from '../../../server/src/ai/demoReviewer.js';
 import { classify, extname } from '../../../server/src/lib/files.js';
 import { EXEMPLO } from './demoSeed.js';
+import { seedContracts } from '../../../server/src/lib/contracts.js';
+
+const contracts = seedContracts();
 
 const tasks = [];
 const blobs = new Map(); // storedName -> conteudo (string ou ArrayBuffer)
@@ -132,6 +135,8 @@ async function save(filename, data) {
 
 export const api = {
   health: async () => ({ aiEnabled: false, model: 'demonstração', demo: true }),
+
+  listContracts: async () => ({ contracts }),
 
   listTasks: async () => ({ tasks: tasks.map(serializeTask) }),
 

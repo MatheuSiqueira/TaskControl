@@ -7,6 +7,7 @@ import 'dotenv/config';
 import { initStore } from './lib/store.js';
 import { tasksRouter } from './routes/tasks.js';
 import { deliverableRouter } from './routes/deliverable.js';
+import { contractsRouter } from './routes/contracts.js';
 import { hasCredentials } from './ai/reviewer.js';
 import { MAX_UPLOAD_BYTES } from './lib/files.js';
 
@@ -27,6 +28,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/tasks/:id/deliverable', deliverableRouter);
 app.use('/api/tasks', tasksRouter);
+app.use('/api/contracts', contractsRouter);
 
 // Em producao servimos o build do React pelo mesmo servidor.
 const clientDist = path.resolve(here, '..', '..', 'client', 'dist');

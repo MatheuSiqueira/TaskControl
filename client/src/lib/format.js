@@ -52,3 +52,18 @@ export function scoreColor(score) {
   if (score >= 60) return 'var(--warn)';
   return 'var(--danger)';
 }
+
+const numberFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const currencyFormat = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+  maximumFractionDigits: 0,
+});
+
+export function formatNumber(value) {
+  return numberFormat.format(value);
+}
+
+export function formatCurrency(value) {
+  return currencyFormat.format(value);
+}
